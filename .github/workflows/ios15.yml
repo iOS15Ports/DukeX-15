@@ -1,0 +1,236 @@
+name: DukeX-15 iOS 15.6
+
+on:
+  push:
+    branches: [dev, ios15]
+  workflow_dispatch:
+    inputs:
+      publish_formal:
+        description: "发布正式版（仅 ios15 分支）"
+        type: boolean
+        default: false
+      version:
+        description: "正式版标签（如 v1.0.2）"
+        required: false
+        default: "v1.0.2"
+      runner:
+        description: "macOS runner"
+        required: false
+        default: "macos-15"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dukex15-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ios15:
+    name: iOS 15.6
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 360
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      IOS_DEPLOYMENT_TARGET: "15.6"
+      MOLTENVK_VERSION: "v1.3.0"
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+      CCACHE_SLOPPINESS: include_file_mtime,include_file_ctime,time_macros,pch_defines
+      CCACHE_COMPILERCHECK: content
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          curl -fsSL -o cmake.tar.gz "https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz"
+          tar xzf cmake.tar.gz
+          echo "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          curl -fsSL -o ninja.zip "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-mac.zip"
+          unzip -oq ninja.zip
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          if ! command -v ccache >/dev/null; then curl -fsSL -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2-darwin.tar.gz" && tar xzf ccache.tar.gz && cp ccache-4.10.2-darwin/ccache .; fi
+          python3 -m pip install --user --break-system-packages meson pyyaml || python3 -m pip install --user meson pyyaml
+          for d in "$HOME/Library/Python"/*/bin; do echo "$d" >> "$GITHUB_PATH"; done
+          ls "$HOME/Library/Python"/*/bin/meson
+          "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin/cmake" --version
+          "$RUNNER_TEMP/tools/ninja" --version
+          if ! command -v pkg-config >/dev/null; then brew install pkg-config; fi
+          cd "$GITHUB_WORKSPACE"
+          xcodebuild -version
+          if ! command -v ldid >/dev/null; then
+            case "$(uname -m)" in arm64) LDID_ARCH=arm64 ;; *) LDID_ARCH=x86_64 ;; esac
+            curl -fsSL -o "$RUNNER_TEMP/tools/ldid" "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_${LDID_ARCH}"
+            chmod +x "$RUNNER_TEMP/tools/ldid"
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+
+      - name: Restore vcpkg cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg/installed
+          key: vcpkg-arm64-ios15-${{ runner.arch }}-glib-pixman-epoxy-pcap-samplerate-sdl3-v5
+          restore-keys: vcpkg-arm64-ios15-${{ runner.arch }}-glib-pixman-epoxy-pcap-samplerate-v4
+
+      - name: Build vcpkg dependencies (arm64-ios)
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ -d vcpkg/installed ]; then mv vcpkg/installed "$RUNNER_TEMP/vcpkg-installed"; fi
+          rm -rf vcpkg
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git vcpkg
+          if [ -d "$RUNNER_TEMP/vcpkg-installed" ]; then mv "$RUNNER_TEMP/vcpkg-installed" vcpkg/installed; fi
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          ./vcpkg/vcpkg install glib pixman libepoxy libpcap libsamplerate sdl3 --overlay-triplets=ci/triplets --overlay-ports=ci/ports --triplet arm64-ios15 --clean-after-build
+
+      - name: Save vcpkg cache
+        if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg/installed
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+
+      - name: Link vcpkg prefix
+        run: |
+          ls vcpkg/installed
+          if [ -d vcpkg/installed/arm64-ios15 ] && [ ! -e vcpkg/installed/arm64-ios ]; then
+            ln -s arm64-ios15 vcpkg/installed/arm64-ios
+          fi
+          ls vcpkg/installed/arm64-ios/lib/pkgconfig | head
+
+      - name: Fetch MoltenVK
+        run: |
+          mkdir -p "$RUNNER_TEMP/moltenvk"
+          curl -fsSL -o "$RUNNER_TEMP/moltenvk.tar" \
+            "https://github.com/KhronosGroup/MoltenVK/releases/download/${MOLTENVK_VERSION}/MoltenVK-ios.tar"
+          tar -xf "$RUNNER_TEMP/moltenvk.tar" -C "$RUNNER_TEMP/moltenvk"
+          find "$RUNNER_TEMP/moltenvk" -maxdepth 4 -name 'MoltenVK.framework' -o -maxdepth 3 -name 'vulkan.h' | head
+          FRAMEWORK=$(find "$RUNNER_TEMP/moltenvk" -path '*ios-arm64/MoltenVK.framework' -type d | head -1)
+          test -n "$FRAMEWORK"
+          INCLUDE_DIR=$(find "$RUNNER_TEMP/moltenvk" -path '*/include/vulkan/vulkan.h' | head -1)
+          test -n "$INCLUDE_DIR"
+          MOLTENVK_ROOT=$(dirname "$(dirname "$(dirname "$INCLUDE_DIR")")")
+          echo "MOLTENVK_FRAMEWORK=$FRAMEWORK" >> "$GITHUB_ENV"
+          echo "MOLTENVK_ROOT=$MOLTENVK_ROOT" >> "$GITHUB_ENV"
+          echo "framework=$FRAMEWORK root=$MOLTENVK_ROOT"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$FRAMEWORK/Info.plist" || true
+
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-dukex15-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-dukex15-${{ runner.arch }}-
+
+      - name: Build iOS core
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+        run: |
+          export PATH="$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin:$RUNNER_TEMP/tools:$PATH"
+          export CMAKE="$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin/cmake"
+          export PYTHONPATH="$(python3 -c 'import site; print(site.getusersitepackages())')${PYTHONPATH:+:$PYTHONPATH}"
+          cmake --version; ninja --version; which meson || ls "$HOME/Library/Python"/*/bin/meson
+          python3 -c "import site; print(site.getusersitepackages())"
+          ccache -z || true
+          bash ios/scripts/build-core-ios.sh
+          ls -lh build-ios-arm64/libxemu-ios-core.dylib build-ios-arm64/subprojects/slirp/libslirp.0.dylib
+          otool -l build-ios-arm64/libxemu-ios-core.dylib | grep -A2 LC_BUILD_VERSION | head -20
+          ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
+
+      - name: Build unsigned app
+        run: |
+          BUILD_NUMBER=$((102 + GITHUB_RUN_NUMBER))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          xcodebuild \
+            -project ios/DukeX/DukeX.xcodeproj \
+            -scheme DukeX \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*only available|BUILD" | head -100
+          APP=$(find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 2 -name '*.app' | head -1)
+          test -n "$APP"
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
+          ls "$APP/Frameworks"
+
+      - name: Show compiler errors
+        if: failure()
+        run: |
+          grep -n 'error:' "$RUNNER_TEMP/xcodebuild.log" 2>/dev/null | head -100 | cut -c1-400 || true
+
+      - name: Package IPA (TrollStore, no dynamic-codesigning)
+        run: |
+          APP="$APP_PATH"
+          MIN_OS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          echo "MinimumOSVersion=$MIN_OS"
+          test "$MIN_OS" = "15.6"
+          EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -Hsha1 -Hsha256 -S {} \; || true
+          fi
+          ldid -Hsha1 -Hsha256 -S"$GITHUB_WORKSPACE/ios/DukeX/DukeX/DukeX.entitlements" "$APP/$EXE"
+          ldid -e "$APP/$EXE" | tee "$RUNNER_TEMP/ent.xml"
+          if grep -q dynamic-codesigning "$RUNNER_TEMP/ent.xml"; then echo "must not carry dynamic-codesigning"; exit 1; fi
+          grep -q '<key>get-task-allow</key>' "$RUNNER_TEMP/ent.xml"
+          grep -q 'com.apple.security.cs.allow-jit' "$RUNNER_TEMP/ent.xml"
+          mkdir -p dist Payload
+          rm -rf Payload/*.app
+          cp -R "$APP" Payload/
+          if [ "${{ inputs.publish_formal }}" = "true" ]; then
+            IPA="dist/DukeX-15-${{ inputs.version }}.ipa"
+          else
+            IPA="dist/DukeX-15-dev.ipa"
+          fi
+          zip -qry "$IPA" Payload
+          ls -lh dist
+          echo "IPA_PATH=$IPA" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dukex15-ios15
+          path: dist/*.ipa
+          if-no-files-found: error
+
+      - name: Publish dev prerelease
+        if: github.ref == 'refs/heads/dev' && inputs.publish_formal != true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev
+          name: dev
+          prerelease: true
+          files: dist/DukeX-15-dev.ipa
+          body: |
+            DukeX-15 dev：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.6，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。
+
+      - name: Publish formal release
+        if: inputs.publish_formal == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: ${{ inputs.version }}
+          files: dist/DukeX-15-${{ inputs.version }}.ipa
+          body: |
+            DukeX-15：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.6，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。

@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 import UIKit
 
@@ -524,7 +523,7 @@ struct ProfileFriendsView: View {
             await socialStore.refreshFriends()
         }
         .sheet(isPresented: $isAddFriendPresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialFriendRequestComposer(socialStore: socialStore)
             }
         }
@@ -1147,60 +1146,12 @@ struct ProfileActivityChartRow: View {
                     )
             }
 
-            Chart(chartPoints) { point in
-                AreaMark(
-                    x: .value("Time", point.date),
-                    y: .value("Users Online", point.onlineCount)
-                )
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            Color.accentColor.opacity(0.35),
-                            Color.accentColor.opacity(0.06)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .interpolationMethod(.catmullRom)
-
-                LineMark(
-                    x: .value("Time", point.date),
-                    y: .value("Users Online", point.onlineCount)
-                )
-                .foregroundStyle(Color.accentColor)
-                .interpolationMethod(.catmullRom)
-                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            }
-            .chartXScale(domain: xDomain)
-            .chartYScale(domain: 0...yUpperBound)
-            .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: mode.xAxisMarkCount)) { value in
-                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                        .foregroundStyle(Color.secondary.opacity(0.16))
-                    AxisValueLabel {
-                        if let date = value.as(Date.self) {
-                            Text(xAxisLabel(for: date))
-                        }
-                    }
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.secondary)
-                }
-            }
-            .chartYAxis {
-                AxisMarks(position: .trailing, values: .automatic(desiredCount: 5)) {
-                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                        .foregroundStyle(Color.secondary.opacity(0.16))
-                    AxisValueLabel()
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .chartPlotStyle { plotArea in
-                plotArea
-                    .background(Color.black.opacity(0.25))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
+            CompatActivityChart(
+                points: chartPoints.map { (date: $0.date, value: $0.onlineCount) },
+                xDomain: xDomain,
+                yUpperBound: yUpperBound,
+                xAxisLabel: xAxisLabel
+            )
             .frame(height: 240)
             .padding(4)
         }
@@ -1602,7 +1553,7 @@ struct ProfileFriendDetailView: View {
             }
         }
         .sheet(isPresented: $isComposePresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialComposeView(
                     socialStore: socialStore,
                     initialRecipient: socialFriend?.username ?? friend.gamertag
@@ -1610,7 +1561,7 @@ struct ProfileFriendDetailView: View {
             }
         }
         .sheet(item: $reportTarget) { target in
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialReportView(target: target) { reason in
                     Task {
                         await socialStore.reportUser(target.username, reason: reason)
@@ -2821,6 +2772,8 @@ private struct ProfileJustifiedText: UIViewRepresentable {
     func updateUIView(_ label: UILabel, context: Context) {
         label.attributedText = attributedText
     }
+
+    @available(iOS 16.0, *)
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
         let width = proposal.width ?? UIScreen.main.bounds.width

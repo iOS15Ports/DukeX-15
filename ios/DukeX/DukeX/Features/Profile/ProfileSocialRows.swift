@@ -77,7 +77,7 @@ struct ProfileSocialMessagesView: View {
             await socialStore.refreshMessages()
         }
         .sheet(isPresented: $isComposePresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialComposeView(
                     socialStore: socialStore,
                     initialRecipient: nil
@@ -693,7 +693,7 @@ struct ProfileSocialThreadView: View {
                     .listRowBackground(Color.clear)
             }
             .dukeXThemedListBackground(dimming: 0.18)
-            .scrollDismissesKeyboard(.interactively)
+            .compatScrollDismissesKeyboardInteractively()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 ProfileSocialReplyComposer(
                     draft: $draft,
@@ -758,7 +758,7 @@ struct ProfileSocialThreadView: View {
 	                }
 	            }
 	            .sheet(isPresented: $isInviteSheetPresented) {
-	                NavigationStack {
+	                CompatNavigationStack {
 	                    ProfileSocialGameInviteView(
 	                        socialStore: socialStore,
 	                        username: username,
@@ -770,7 +770,7 @@ struct ProfileSocialThreadView: View {
 	                }
 	            }
 	            .sheet(item: $reportTarget) { target in
-                NavigationStack {
+                CompatNavigationStack {
                     ProfileSocialReportView(target: target) { reason in
                         Task {
                             if let message = target.message {
@@ -1092,8 +1092,7 @@ private struct ProfileSocialReplyComposer: View {
             .accessibilityLabel("Invite to Game")
 
             HStack(alignment: .bottom, spacing: 8) {
-                TextField("Message", text: $draft, axis: .vertical)
-                    .lineLimit(1...5)
+                TextField("Message", text: $draft)
                     .textInputAutocapitalization(.sentences)
                     .autocorrectionDisabled(false)
                     .padding(.leading, 13)
@@ -2152,7 +2151,7 @@ struct ProfileXBLiveFriendsView: View {
             await socialStore.refreshFriends()
         }
         .sheet(isPresented: $isAddFriendPresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialFriendRequestComposer(socialStore: socialStore)
             }
         }
@@ -2490,7 +2489,7 @@ struct ProfileXBLiveFriendDetailView: View {
             await loadProfile()
         }
         .sheet(isPresented: $isComposePresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialComposeView(
                     socialStore: socialStore,
                     initialRecipient: friend.username
@@ -2498,7 +2497,7 @@ struct ProfileXBLiveFriendDetailView: View {
             }
         }
         .sheet(item: $reportTarget) { target in
-            NavigationStack {
+            CompatNavigationStack {
                 ProfileSocialReportView(target: target) { reason in
                     Task {
                         await socialStore.reportUser(target.username, reason: reason)

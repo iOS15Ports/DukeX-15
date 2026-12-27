@@ -1,7 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
-import PhotosUI
 import GameController
 
 private enum MainTab: Hashable {
@@ -29,12 +28,9 @@ struct ContentView: View {
     @State private var importTarget: ImportTarget?
     @State private var autoLaunchAttempted = false
     @State private var coverSelectionTarget: LibraryFile?
-    @State private var selectedCoverItem: PhotosPickerItem?
     @State private var isCoverPickerPresented = false
-    @State private var selectedProfileImageItem: PhotosPickerItem?
     @State private var isProfileImagePickerPresented = false
     @State private var friendProfileImageTarget: FriendProfileImageSelectionTarget?
-    @State private var selectedFriendProfileImageItem: PhotosPickerItem?
     @State private var isFriendProfileImagePickerPresented = false
     @State private var configImportTarget: LibraryFile?
     @State private var gameMetadataTarget: LibraryFile?
@@ -70,7 +66,7 @@ struct ContentView: View {
             }
 
             TabView(selection: $selectedTab) {
-                NavigationStack {
+                CompatNavigationStack {
                     GamesLibraryView(
                         runtimeState: runtime.state,
                         liveStatusStore: liveStatusStore,
@@ -101,7 +97,7 @@ struct ContentView: View {
                 }
                 .tag(MainTab.games)
 
-                NavigationStack {
+                CompatNavigationStack {
                     ProfileView(
                         profileStore: profileStore,
                         socialStore: socialStore,
@@ -132,7 +128,7 @@ struct ContentView: View {
                 }
                 .tag(MainTab.profile)
 
-                NavigationStack {
+                CompatNavigationStack {
                     SettingsView(
                         store: store,
                         profileStore: profileStore,
@@ -153,7 +149,7 @@ struct ContentView: View {
                 .tag(MainTab.settings)
             }
             .background(Color.clear)
-            .toolbarBackground(tabBarBackgroundVisibility, for: .tabBar)
+            .compatToolbarBackground(tabBarBackgroundVisibility)
             .sheet(isPresented: $isProfileLoginPresented) {
                 ProfileLoginView(profileStore: profileStore)
             }
@@ -207,29 +203,14 @@ struct ContentView: View {
                     store.message = UserMessage(title: "Config Not Imported", detail: error.localizedDescription)
                 }
             }
-            .photosPicker(
-                isPresented: $isCoverPickerPresented,
-                selection: $selectedCoverItem,
-                matching: .images
-            )
-            .onChange(of: selectedCoverItem) { item in
-                handleSelectedCover(item)
+            .sheet(isPresented: $isCoverPickerPresented) {
+                CompatPhotoPicker { data in handleSelectedCover(data) }
             }
-            .photosPicker(
-                isPresented: $isProfileImagePickerPresented,
-                selection: $selectedProfileImageItem,
-                matching: .images
-            )
-            .onChange(of: selectedProfileImageItem) { item in
-                handleSelectedProfileImage(item)
+            .sheet(isPresented: $isProfileImagePickerPresented) {
+                CompatPhotoPicker { data in handleSelectedProfileImage(data) }
             }
-            .photosPicker(
-                isPresented: $isFriendProfileImagePickerPresented,
-                selection: $selectedFriendProfileImageItem,
-                matching: .images
-            )
-            .onChange(of: selectedFriendProfileImageItem) { item in
-                handleSelectedFriendProfileImage(item)
+            .sheet(isPresented: $isFriendProfileImagePickerPresented) {
+                CompatPhotoPicker { data in handleSelectedFriendProfileImage(data) }
             }
             .alert(item: $store.message) { message in
                 Alert(
@@ -811,24 +792,20 @@ struct ContentView: View {
 
     private func beginCoverSelection(for game: LibraryFile) {
         coverSelectionTarget = game
-        selectedCoverItem = nil
         isCoverPickerPresented = true
     }
 
     private func beginProfileImageSelection() {
-        selectedProfileImageItem = nil
         isProfileImagePickerPresented = true
     }
 
     private func beginFriendProfileImageSelection(for friend: InsigniaFriend) {
         friendProfileImageTarget = FriendProfileImageSelectionTarget(key: friend.key, title: friend.gamertag)
-        selectedFriendProfileImageItem = nil
         isFriendProfileImagePickerPresented = true
     }
 
     private func beginSocialFriendProfileImageSelection(for friend: XBLiveSocialFriend) {
         friendProfileImageTarget = FriendProfileImageSelectionTarget(key: friend.key, title: friend.title)
-        selectedFriendProfileImageItem = nil
         isFriendProfileImagePickerPresented = true
     }
 
@@ -952,65 +929,53 @@ struct ContentView: View {
         }
     }
 
-    private func handleSelectedCover(_ item: PhotosPickerItem?) {
-        guard let item, let game = coverSelectionTarget else {
+    private func handleSelectedCover(_ data: Data?) {
+        guard let data, let game = coverSelectionTarget else {
             return
         }
 
         Task { @MainActor in
             defer {
-                selectedCoverItem = nil
                 coverSelectionTarget = nil
             }
 
             do {
-                guard let data = try await item.loadTransferable(type: Data.self) else {
-                    throw CoverSelectionError.emptySelection
-                }
-                try store.assignCover(data, to: game)
+                                try store.assignCover(data, to: game)
             } catch {
                 store.message = UserMessage(title: "Cover Not Added", detail: error.localizedDescription)
             }
         }
     }
 
-    private func handleSelectedProfileImage(_ item: PhotosPickerItem?) {
-        guard let item else {
+    private func handleSelectedProfileImage(_ data: Data?) {
+        guard let data else {
             return
         }
 
         Task { @MainActor in
             defer {
-                selectedProfileImageItem = nil
             }
 
             do {
-                guard let data = try await item.loadTransferable(type: Data.self) else {
-                    throw CoverSelectionError.emptySelection
-                }
-                try profileStore.assignProfileImage(data)
+                                try profileStore.assignProfileImage(data)
             } catch {
                 store.message = UserMessage(title: "Profile Picture Not Added", detail: error.localizedDescription)
             }
         }
     }
 
-    private func handleSelectedFriendProfileImage(_ item: PhotosPickerItem?) {
-        guard let item, let target = friendProfileImageTarget else {
+    private func handleSelectedFriendProfileImage(_ data: Data?) {
+        guard let data, let target = friendProfileImageTarget else {
             return
         }
 
         Task { @MainActor in
             defer {
-                selectedFriendProfileImageItem = nil
                 friendProfileImageTarget = nil
             }
 
             do {
-                guard let data = try await item.loadTransferable(type: Data.self) else {
-                    throw CoverSelectionError.emptySelection
-                }
-                try profileStore.assignFriendProfileImage(data, key: target.key)
+                                try profileStore.assignFriendProfileImage(data, key: target.key)
             } catch {
                 store.message = UserMessage(title: "\(target.title) Picture Not Added", detail: error.localizedDescription)
             }

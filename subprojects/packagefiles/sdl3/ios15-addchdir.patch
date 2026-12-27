@@ -1,0 +1,11 @@
+--- a/src/process/posix/SDL_posixprocess.c
++++ b/src/process/posix/SDL_posixprocess.c
+@@ -200,7 +200,7 @@
+     }
+ 
+     if (working_directory) {
+-#ifdef HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR
++#if defined(HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR) && !defined(SDL_PLATFORM_IOS)
+ #ifdef SDL_PLATFORM_APPLE
+         if (__builtin_available(macOS 10.15, *)) {
+             if (posix_spawn_file_actions_addchdir_np(&fa, working_directory) != 0) {

@@ -20,7 +20,7 @@ struct SettingsView: View {
                     Label("Universal.js JIT", systemImage: "bolt.horizontal.circle")
                 }
 
-                Text("Required on iOS 26 or later. iOS 16 through 18 use W^X reprotection after JIT is enabled.")
+                Text("Required on iOS 26 or later. iOS 15.6 through 18 use W^X reprotection after JIT is enabled (on 15.6 launch via TrollStore Open with JIT).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
@@ -183,7 +183,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
 
                 Group {
-                    LabeledContent("DNS Server") {
+                    HStack { Text("DNS Server"); Spacer();
                         TextField(NetworkSettings.insigniaDNSServer, text: $store.natDNSServer)
                             .keyboardType(.numbersAndPunctuation)
                             .textInputAutocapitalization(.never)
@@ -199,14 +199,14 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    LabeledContent("Host Port") {
+                    HStack { Text("Host Port"); Spacer();
                         TextField(NetworkSettings.defaultHostPort, text: $store.natHostPort)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 96)
                     }
 
-                    LabeledContent("Guest Port") {
+                    HStack { Text("Guest Port"); Spacer();
                         TextField(NetworkSettings.defaultGuestPort, text: $store.natGuestPort)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)

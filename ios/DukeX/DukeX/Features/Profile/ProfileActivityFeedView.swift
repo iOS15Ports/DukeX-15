@@ -729,6 +729,8 @@ private struct ProfileActivityArticleBodyText: UIViewRepresentable {
         uiView.attributedText = Self.attributedString(from: text)
     }
 
+    @available(iOS 16.0, *)
+
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0 else {
             return nil

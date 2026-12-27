@@ -16,7 +16,7 @@ struct ProfileLoginView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     TextField("Email", text: $email)

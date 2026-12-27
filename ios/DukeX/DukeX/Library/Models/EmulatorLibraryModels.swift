@@ -538,12 +538,18 @@ enum UniversalJITSupport {
     }
 
     static func requiresJITHandoff(for setting: Bool) -> Bool {
-        switch currentMode {
-        case .wxReprotection:
-            return true
-        case .universalJS:
-            return setting
+        // iOS 15.6: JIT comes from TrollStore "Open with JIT" (debugger
+        // attach setting CS_DEBUGGED) at launch; there is no StikDebug
+        // handoff to perform from inside the app.
+        if #available(iOS 16.0, *) {
+            switch currentMode {
+            case .wxReprotection:
+                return true
+            case .universalJS:
+                return setting
+            }
         }
+        return false
     }
 }
 

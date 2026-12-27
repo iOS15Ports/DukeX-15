@@ -639,7 +639,7 @@ private struct DukeXThemedListBackgroundModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scrollContentBackground(theme.usesThemedBackground ? .hidden : .visible)
+            .compatScrollContentBackground(hidden: theme.usesThemedBackground)
             .background {
                 DukeXThemedBackgroundView(dimming: theme.usesAnimatedBackground ? dimming : 0)
             }

@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- DukeX-15 (iOS 15.6): no dynamic-codesigning (refused at spawn on
+     M1 iPadOS 15.6, Code 85). JIT via TrollStore "Open with JIT"
+     debugger attach setting CS_DEBUGGED, permitted by get-task-allow. -->
 <plist version="1.0">
-<dict/>
+<dict>
+	<key>get-task-allow</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.developer.kernel.extended-virtual-addressing</key>
+	<true/>
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+</dict>
 </plist>

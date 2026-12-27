@@ -51,11 +51,20 @@ struct ProfileView: View {
         }
         .listStyle(.insetGrouped)
         .dukeXThemedListBackground()
-        .navigationDestination(isPresented: profileHeaderDestinationBinding) {
-            if let destination = profileHeaderDestination {
-                profileHeaderDestinationView(destination, snapshot: profileStore.authenticatedSnapshot)
-            }
-        }
+        .background(
+            NavigationLink(
+                isActive: profileHeaderDestinationBinding,
+                destination: {
+                    if let destination = profileHeaderDestination {
+                        profileHeaderDestinationView(destination, snapshot: profileStore.authenticatedSnapshot)
+                    } else {
+                        EmptyView()
+                    }
+                },
+                label: { EmptyView() }
+            )
+            .hidden()
+        )
         .task(id: profileStore.session?.gamertag) {
             guard profileStore.session?.isAuthenticated == true else {
                 await MainActor.run {
@@ -616,6 +625,8 @@ private struct JustifiedProfileFootnote: UIViewRepresentable {
     func updateUIView(_ uiView: UILabel, context: Context) {
         applyText(to: uiView)
     }
+
+    @available(iOS 16.0, *)
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
         let width = proposal.width ?? UIScreen.main.bounds.width

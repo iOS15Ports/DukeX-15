@@ -1690,6 +1690,8 @@ if not get_option('sdl').auto() or have_system
       'SDL_GPU': 'OFF',
       'SDL_HAPTIC': 'OFF',
       'SDL_LIBTHAI': 'OFF',
+      'SDL_OPENGL': 'OFF',
+      'SDL_OPENGLES': 'OFF',
       'SDL_POWER': 'OFF',
       'SDL_RENDER': 'OFF',
       'SDL_SENSOR': 'OFF',

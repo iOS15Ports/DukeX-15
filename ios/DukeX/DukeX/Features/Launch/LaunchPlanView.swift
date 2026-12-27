@@ -5,7 +5,7 @@ struct LaunchPlanView: View {
     let plan: XemuLaunchPlan
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section("Game") {
                     Label(plan.gameName, systemImage: "opticaldisc")

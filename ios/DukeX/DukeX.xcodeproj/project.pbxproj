@@ -43,6 +43,7 @@
 		C1000000000000000000000F /* NativeMetalPresenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000001F /* NativeMetalPresenterView.swift */; };
 		C10000000000000000000010 /* LayerConfigurators.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000020 /* LayerConfigurators.swift */; };
 		D20000000000000000000001 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000011 /* AppTheme.swift */; };
+		E15000000000000000000001 /* Compat15.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15000000000000000000011 /* Compat15.swift */; };
 		D20000000000000000000002 /* NostalgicDotBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000012 /* NostalgicDotBackgroundView.swift */; };
 		E10000000000000000000001 /* LiveStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000011 /* LiveStatusBadge.swift */; };
 		E10000000000000000000002 /* InsigniaLiveStatusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000012 /* InsigniaLiveStatusStore.swift */; };
@@ -110,6 +111,7 @@
 		C1000000000000000000001F /* NativeMetalPresenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMetalPresenterView.swift; sourceTree = "<group>"; };
 		C10000000000000000000020 /* LayerConfigurators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayerConfigurators.swift; sourceTree = "<group>"; };
 		D20000000000000000000011 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		E15000000000000000000011 /* Compat15.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compat15.swift; sourceTree = "<group>"; };
 		D20000000000000000000012 /* NostalgicDotBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NostalgicDotBackgroundView.swift; sourceTree = "<group>"; };
 		E10000000000000000000011 /* LiveStatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStatusBadge.swift; sourceTree = "<group>"; };
 		E10000000000000000000012 /* InsigniaLiveStatusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsigniaLiveStatusStore.swift; sourceTree = "<group>"; };
@@ -188,6 +190,7 @@
 				A10000000000000000000011 /* DukeXApp.swift */,
 				A10000000000000000000012 /* ContentView.swift */,
 				D20000000000000000000011 /* AppTheme.swift */,
+				E15000000000000000000011 /* Compat15.swift */,
 				D20000000000000000000012 /* NostalgicDotBackgroundView.swift */,
 				I50000000000000000000015 /* DukeX-Bridging-Header.h */,
 				C10000000000000000000011 /* AppNotifications.swift */,
@@ -596,6 +599,7 @@
 				A10000000000000000000001 /* DukeXApp.swift in Sources */,
 				A10000000000000000000002 /* ContentView.swift in Sources */,
 				D20000000000000000000001 /* AppTheme.swift in Sources */,
+				E15000000000000000000001 /* Compat15.swift in Sources */,
 				D20000000000000000000002 /* NostalgicDotBackgroundView.swift in Sources */,
 				C10000000000000000000001 /* AppNotifications.swift in Sources */,
 				C10000000000000000000002 /* GameControllerBootstrap.swift in Sources */,
@@ -709,7 +713,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-					IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+					IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -764,7 +768,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-					IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+					IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -784,14 +788,14 @@
 					DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DukeX/Info.plist;
-					IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+					IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.2;
-					PRODUCT_BUNDLE_IDENTIFIER = com.mafty.dukex;
-				PRODUCT_NAME = DukeX;
+					PRODUCT_BUNDLE_IDENTIFIER = com.icey9527.dukex15;
+				PRODUCT_NAME = DukeX-15;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -799,7 +803,7 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "DukeX/DukeX-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XEMU_IOS_DISPLAY_NAME = DukeX;
+				XEMU_IOS_DISPLAY_NAME = DukeX-15;
 			};
 			name = Debug;
 		};
@@ -814,14 +818,14 @@
 					DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DukeX/Info.plist;
-					IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+					IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.2;
-					PRODUCT_BUNDLE_IDENTIFIER = com.mafty.dukex;
-				PRODUCT_NAME = DukeX;
+					PRODUCT_BUNDLE_IDENTIFIER = com.icey9527.dukex15;
+				PRODUCT_NAME = DukeX-15;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -829,7 +833,7 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "DukeX/DukeX-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XEMU_IOS_DISPLAY_NAME = DukeX;
+				XEMU_IOS_DISPLAY_NAME = DukeX-15;
 			};
 			name = Release;
 		};

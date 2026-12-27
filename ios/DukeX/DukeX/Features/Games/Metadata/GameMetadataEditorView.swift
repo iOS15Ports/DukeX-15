@@ -29,7 +29,7 @@ struct GameMetadataEditorView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     TextField("Full Title", text: $title)

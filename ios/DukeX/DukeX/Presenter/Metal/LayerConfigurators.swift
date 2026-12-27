@@ -3,6 +3,7 @@ import QuartzCore
 
 enum MetalHUDLayerConfigurator {
     static func apply(to layer: CAMetalLayer) {
+        guard #available(iOS 16.0, *) else { return }
         guard MetalDiagnostics.performanceHUDRequested else {
             layer.developerHUDProperties = [
                 "mode": "disabled",
