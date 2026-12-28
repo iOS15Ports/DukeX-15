@@ -889,8 +889,14 @@ private final class FATXVolume {
         let components = Calendar(identifier: .gregorian)
             .dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date())
         let year = max(1980, components.year ?? 1980)
-        let date = UInt16(((year - 1980) << 9) | ((components.month ?? 1) << 5) | (components.day ?? 1))
-        let time = UInt16(((components.hour ?? 0) << 11) | ((components.minute ?? 0) << 5) | ((components.second ?? 0) / 2))
+        let yearBits = UInt16(year - 1980) << 9
+        let monthBits = UInt16(components.month ?? 1) << 5
+        let dayBits = UInt16(components.day ?? 1)
+        let date = yearBits | monthBits | dayBits
+        let hourBits = UInt16(components.hour ?? 0) << 11
+        let minuteBits = UInt16(components.minute ?? 0) << 5
+        let secondBits = UInt16((components.second ?? 0) / 2)
+        let time = hourBits | minuteBits | secondBits
         return (date, time)
     }
 
