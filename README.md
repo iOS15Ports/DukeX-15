@@ -1,8 +1,8 @@
 # DukeX-15
 
-iOS / iPadOS 15.6 down-port of [MaftyManicEMU/DukeX](https://github.com/MaftyManicEMU/DukeX)
+iOS / iPadOS 15.2 down-port of [MaftyManicEMU/DukeX](https://github.com/MaftyManicEMU/DukeX)
 (original Xbox emulation built from [xemu](https://xemu.app)), maintained as
-`icey9527/DukeX-15`. Deployment target 15.6, TrollStore install, JIT via
+`icey9527/DukeX-15`. Deployment target 15.2, TrollStore install, JIT via
 TrollStore "Open with JIT". Upstream credit: DukeX by MaftyManicEMU, xemu/QEMU.
 
 <div align="center">
@@ -12,7 +12,7 @@ TrollStore "Open with JIT". Upstream credit: DukeX by MaftyManicEMU, xemu/QEMU.
   </p>
   <p>
     <img src="https://img.shields.io/badge/status-update%20v1.0.2-8f95c4?style=flat-square" alt="Status: update v1.0.2">
-    <img src="https://img.shields.io/badge/platform-iOS%2015.6%2B%20arm64%20%7C%20macOS-111827?style=flat-square" alt="Platform: iOS 16+ arm64 and macOS">
+    <img src="https://img.shields.io/badge/platform-iOS%2015.2%2B%20arm64%20%7C%20macOS-111827?style=flat-square" alt="Platform: iOS 15.2+ arm64 and macOS">
     <img src="https://img.shields.io/badge/iOS%20renderer-MoltenVK%20%2B%20Metal-1f6feb?style=flat-square" alt="iOS renderer: MoltenVK and Metal">
     <img src="https://img.shields.io/badge/JIT-version%20aware-2f855a?style=flat-square" alt="JIT: version aware">
   </p>
@@ -31,7 +31,7 @@ packages a nested desktop Xemu fork inside a Mac Catalyst DukeX experience.
 ## At a Glance
 
 - Latest release: `v1.0.2`.
-- Device target: iPhoneOS arm64, install target iOS 15.6 or later; a native
+- Device target: iPhoneOS arm64, install target iOS 15.2 or later; a native
   macOS DMG is also available through GitHub Releases.
 - Runtime: TCG with version-aware JIT setup; iOS 26 or later uses the
   StikDebug Universal.js flow.
@@ -83,7 +83,7 @@ experimental software.
 
 - Supported iPhone or iPad hardware for device testing. DukeX requires an
   Apple A14 Bionic or Apple M1 processor or newer.
-- iOS 15.6 or later. iOS 15.6 through 18 use W^X reprotection after JIT has
+- iOS 15.2 or later. iOS 15.2 through 18 use W^X reprotection after JIT has
   been enabled for the process. iOS 26 or later requires StikDebug with
   Universal.js assigned to the DukeX bundle identifier.
 - Legally obtained Xbox flash BIOS, MCPX ROM, and HDD image.

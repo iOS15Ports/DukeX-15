@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotosUI
 
-/// iOS 15.6 compatibility shims for the DukeX-15 down-port.
-/// On iOS 16+ these forward to the original APIs; on 15.6 they fall back
+/// iOS 15.2 compatibility shims for the DukeX-15 down-port.
+/// On iOS 16+ these forward to the original APIs; on 15.2-15.x they fall back
 /// to NavigationView / PHPickerViewController-era behaviour.
 struct CompatNavigationStack<Content: View>: View {
     @ViewBuilder let content: () -> Content
@@ -86,7 +86,7 @@ struct CompatPhotoPicker: UIViewControllerRepresentable {
     }
 }
 
-/// Minimal area/line chart replacing Swift Charts (iOS 16+) on iOS 15.6.
+/// Minimal area/line chart replacing Swift Charts (iOS 16+) on iOS 15.2-15.x.
 struct CompatActivityChart: View {
     let points: [(date: Date, value: Int)]
     let xDomain: ClosedRange<Date>

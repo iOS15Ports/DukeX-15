@@ -1,4 +1,4 @@
-name: DukeX-15 iOS 15.6
+name: DukeX-15 iOS 15.2
 
 on:
   push:
@@ -31,14 +31,14 @@ defaults:
 
 jobs:
   ios15:
-    name: iOS 15.6
+    name: iOS 15.2
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
       HOMEBREW_NO_ANALYTICS: "1"
-      IOS_DEPLOYMENT_TARGET: "15.6"
+      IOS_DEPLOYMENT_TARGET: "15.2"
       MOLTENVK_VERSION: "v1.3.0"
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 2G
@@ -81,8 +81,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/vcpkg/installed
-          key: vcpkg-arm64-ios15-${{ runner.arch }}-glib-pixman-epoxy-pcap-samplerate-sdl3-v5
-          restore-keys: vcpkg-arm64-ios15-${{ runner.arch }}-glib-pixman-epoxy-pcap-samplerate-v4
+          key: vcpkg-arm64-ios15-${{ runner.arch }}-glib-pixman-epoxy-pcap-samplerate-sdl3-v6-ios152
 
       - name: Build vcpkg dependencies (arm64-ios)
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
@@ -186,7 +185,16 @@ jobs:
           APP="$APP_PATH"
           MIN_OS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
           echo "MinimumOSVersion=$MIN_OS"
-          test "$MIN_OS" = "15.6"
+          test "$MIN_OS" = "15.2"
+          EXE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          for BIN in "$APP/$EXE_NAME" "$APP/Frameworks/libxemu-ios-core.dylib" "$APP/Frameworks/libslirp.0.dylib" "$APP/Frameworks/MoltenVK.framework/MoltenVK"; do
+            BIN_MINOS=$(otool -l "$BIN" | awk '/LC_BUILD_VERSION/{found=1} found && /minos/{print $2; exit}')
+            echo "minos $BIN_MINOS  $BIN"
+            case "$BIN_MINOS" in
+              15.2|15.1|15.0|14.*|13.*|12.*|11.*|10.*) ;;
+              *) echo "minos $BIN_MINOS exceeds 15.2: $BIN"; exit 1 ;;
+            esac
+          done
           EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           if [ -d "$APP/Frameworks" ]; then
             find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -Hsha1 -Hsha256 -S {} \; || true
@@ -223,7 +231,7 @@ jobs:
           prerelease: true
           files: dist/DukeX-15-dev.ipa
           body: |
-            DukeX-15 dev：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.6，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。
+            DukeX-15 dev：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.2+，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。
 
       - name: Publish formal release
         if: inputs.publish_formal == true
@@ -233,4 +241,4 @@ jobs:
           name: ${{ inputs.version }}
           files: dist/DukeX-15-${{ inputs.version }}.ipa
           body: |
-            DukeX-15：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.6，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。
+            DukeX-15：初代 Xbox（DukeX/xemu）向下移植 iOS / iPadOS 15.2+，TrollStore 安装，JIT 用 TrollStore「Open with JIT」启动。只发 .ipa。

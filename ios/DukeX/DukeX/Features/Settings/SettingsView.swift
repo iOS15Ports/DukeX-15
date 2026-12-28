@@ -20,7 +20,7 @@ struct SettingsView: View {
                     Label("Universal.js JIT", systemImage: "bolt.horizontal.circle")
                 }
 
-                Text("Required on iOS 26 or later. iOS 15.6 through 18 use W^X reprotection after JIT is enabled (on 15.6 launch via TrollStore Open with JIT).")
+                Text("Required on iOS 26 or later. iOS 15.2 through 18 use W^X reprotection after JIT is enabled (on iOS 15 launch via TrollStore Open with JIT).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
