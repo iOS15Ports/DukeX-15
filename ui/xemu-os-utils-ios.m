@@ -70,7 +70,9 @@ void xemu_ios_configure_metal_layer_hud(void *metal_layer)
         @"logging" : @"default",
     };
 
-    layer.developerHUDProperties = properties;
+    if (@available(iOS 16.0, *)) {
+        layer.developerHUDProperties = properties;
+    }
     [[NSUserDefaults standardUserDefaults] setBool:YES
                                             forKey:@"MetalForceHudEnabled"];
     [[NSUserDefaults standardUserDefaults] synchronize];
