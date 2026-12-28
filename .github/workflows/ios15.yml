@@ -3,6 +3,8 @@ name: DukeX-15 iOS 15.2
 on:
   push:
     branches: [dev, ios15]
+    paths-ignore:
+      - '.github/workflows/queue-rerun.yml'
   workflow_dispatch:
     inputs:
       publish_formal:
@@ -22,8 +24,10 @@ permissions:
   contents: write
 
 concurrency:
-  group: dukex15-${{ github.ref }}
-  cancel-in-progress: false
+  # 同分支新 run 取消旧 run（排队/运行中都取消）；正式版 dispatch 单独一组，
+  # 不被普通 push 取消。排队被取消的 run 由 queue-rerun.yml 自动重跑。
+  group: dukex15-${{ github.ref }}-${{ inputs.publish_formal }}
+  cancel-in-progress: true
 
 defaults:
   run:
